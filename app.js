@@ -32,6 +32,18 @@ const ENTRIES = [
     keywords: '有色 截面 多空 配置 策略 信号 持仓 回测 cu al zn pb ni sn xs celue'
   },
   {
+    id: 'metals-quant', title: '金属量化交易', kind: '策略', groups: ['metals', 'strategy'],
+    url: 'https://amiya866.github.io/metals-framework/xs-panel/metals.html', description: '黄金、白银＋铜铝锌铅镍锡，四框架多周期评分与等待触发价。',
+    tags: ['四框架', '8 品种', '触发价'],
+    keywords: '量化 金属 黄金 白银 金银 有色 四框架 ari 缠论 macd 江恩 触发价 评分 信号 quant au ag cu al zn pb ni sn lianghua'
+  },
+  {
+    id: 'xs-backtest', title: '截面历史回测', kind: '策略', groups: ['metals', 'strategy'],
+    url: 'https://gsy1005.github.io/metals-framework/xs-panel/full.html', description: '有色截面组合完整回测面板与历史调仓记录。',
+    tags: ['完整回测', '调仓记录', '净值'],
+    keywords: '有色 截面 回测 历史 调仓 组合 绩效 净值 xs backtest huice'
+  },
+  {
     id: 'caibao', title: '财报入库平台', kind: '财报', groups: ['metals', 'financials'],
     url: 'https://gsy1005.github.io/caibao-hub/', description: '全球有色企业季度产量、公司指引与披露日历。',
     tags: ['季度产量', '公司指引', '披露日历'],
@@ -99,13 +111,47 @@ const ENTRIES = [
   }
 ];
 
+/* ===== 管理员覆盖数据 =====
+ * 管理员在 admin.html 中的增删改会写入本机存储，
+ * 展示端启动时合并应用；展示端自身永远只读。 */
+const ADMIN_OVERRIDES_KEY = 'research-hub-admin-overrides';
+
+function applyAdminOverrides(entries) {
+  let overrides = null;
+  try { overrides = JSON.parse(localStorage.getItem(ADMIN_OVERRIDES_KEY) || 'null'); } catch (_) { /* 忽略损坏数据 */ }
+  if (!overrides || typeof overrides !== 'object') return entries;
+  const deleted = new Set(Array.isArray(overrides.deleted) ? overrides.deleted : []);
+  const edited = overrides.edited && typeof overrides.edited === 'object' ? overrides.edited : {};
+  const added = Array.isArray(overrides.added) ? overrides.added : [];
+  const result = entries
+    .filter(entry => !deleted.has(entry.id))
+    .map(entry => edited[entry.id] ? Object.assign({}, entry, edited[entry.id], { id: entry.id }) : entry);
+  added.forEach(item => {
+    if (item && item.id && item.title && item.url && !result.some(entry => entry.id === item.id)) {
+      result.push({
+        id: String(item.id),
+        title: String(item.title),
+        kind: String(item.kind || '自定义'),
+        groups: Array.isArray(item.groups) && item.groups.length ? item.groups.map(String) : ['metals'],
+        url: String(item.url),
+        description: String(item.description || ''),
+        tags: Array.isArray(item.tags) ? item.tags.map(String).slice(0, 3) : [],
+        keywords: String(item.keywords || '')
+      });
+    }
+  });
+  return result;
+}
+
+const ACTIVE_ENTRIES = applyAdminOverrides(ENTRIES);
+
 const FILTER_TITLES = {
   all: '全部入口', favorites: '我的收藏', recent: '最近访问',
   metals: '金属研究', macro: '宏观研究', data: '数据查询',
   financials: '财报与产量', strategy: '策略信号'
 };
 const STORAGE_KEYS = { favorites: 'research-hub-favorites', recent: 'research-hub-recent' };
-const validIds = new Set(ENTRIES.map(entry => entry.id));
+const validIds = new Set(ACTIVE_ENTRIES.map(entry => entry.id));
 
 function readStoredList(key) {
   try {
@@ -139,7 +185,7 @@ function normalizedText(entry) {
 
 function visibleEntries() {
   const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  let entries = ENTRIES.filter(entry => {
+  let entries = ACTIVE_ENTRIES.filter(entry => {
     if (currentFilter === 'favorites' && !favorites.has(entry.id)) return false;
     if (currentFilter === 'recent' && !recent.includes(entry.id)) return false;
     if (!['all', 'favorites', 'recent'].includes(currentFilter) && !entry.groups.includes(currentFilter)) return false;

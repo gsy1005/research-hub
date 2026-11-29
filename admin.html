@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="研究总台管理员后台：入口管理、数据上传与底层逻辑。">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>研究总台 · 管理员后台</title>
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif; background: #f6f7f4; color: #1a2332; }
+    /* ===== 密码门 ===== */
+    #gate { display: none; }
+    html.locked .admin-shell { display: none; }
+    html.locked #gate { display: flex; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; background: #f6f7f4; padding: 24px; }
+    .gate-card { background: #fff; border-radius: 20px; box-shadow: 0 12px 40px rgba(30,41,59,.12); padding: 40px 36px 32px; width: 100%; max-width: 360px; text-align: center; }
+    .gate-card img { width: 56px; height: 56px; margin-bottom: 12px; }
+    .gate-card h1 { font-size: 22px; margin: 0 0 6px; }
+    .gate-card p.sub { font-size: 13px; color: #6b7280; margin: 0 0 22px; }
+    .gate-card input { width: 100%; padding: 13px 16px; font-size: 16px; text-align: center; letter-spacing: 3px; border: 1.5px solid #d7dce3; border-radius: 12px; outline: none; }
+    .gate-card input:focus { border-color: #2f5d96; }
+    .gate-card button { width: 100%; margin-top: 14px; padding: 13px; font-size: 15px; font-weight: 600; color: #fff; background: #2f5d96; border: none; border-radius: 12px; cursor: pointer; }
+    .gate-error { color: #c0392b; font-size: 13px; margin: 12px 0 0; min-height: 18px; }
+    /* ===== 后台主体 ===== */
+    .admin-shell { max-width: 1080px; margin: 0 auto; padding: 20px 20px 60px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand img { width: 38px; height: 38px; }
+    .brand strong { display: block; font-size: 17px; }
+    .brand small { display: block; font-size: 12px; color: #6b7280; }
+    .top-actions { display: flex; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; font-size: 13.5px; font-weight: 600; border-radius: 10px; border: 1px solid #d7dce3; background: #fff; color: #1a2332; cursor: pointer; text-decoration: none; }
+    .btn:hover { border-color: #2f5d96; color: #2f5d96; }
+    .btn.primary { background: #2f5d96; border-color: #2f5d96; color: #fff; }
+    .btn.primary:hover { background: #284f80; }
+    .btn.danger { color: #c0392b; border-color: #e5b7b2; }
+    .btn.small { padding: 5px 12px; font-size: 12.5px; border-radius: 8px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tabs button { padding: 10px 22px; font-size: 14.5px; font-weight: 600; border-radius: 999px; border: 1px solid #d7dce3; background: #fff; cursor: pointer; color: #4b5563; }
+    .tabs button.active { background: #2f5d96; border-color: #2f5d96; color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: #fff; border: 1px solid #e3e7ee; border-radius: 16px; padding: 22px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 4px; font-size: 17px; }
+    .card .hint { font-size: 12.5px; color: #6b7280; margin: 0 0 16px; }
+    /* 入口表格 */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid #eef1f5; vertical-align: top; }
+    th { color: #6b7280; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+    td.url { max-width: 220px; word-break: break-all; color: #2f5d96; font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge.base { background: #eef1f5; color: #4b5563; }
+    .badge.added { background: #e0f2e5; color: #1e7a3c; }
+    .badge.edited { background: #fdf3d8; color: #96730f; }
+    /* 表单 */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    label.fl { display: block; font-size: 12.5px; font-weight: 600; color: #4b5563; margin-bottom: 5px; }
+    .fi { width: 100%; padding: 10px 12px; font-size: 13.5px; border: 1.5px solid #d7dce3; border-radius: 10px; outline: none; font-family: inherit; }
+    .fi:focus { border-color: #2f5d96; }
+    .groups-row { display: flex; gap: 14px; flex-wrap: wrap; padding-top: 4px; }
+    .groups-row label { font-size: 13px; display: flex; align-items: center; gap: 5px; }
+    /* 上传 */
+    .drop { border: 2px dashed #c3ccd8; border-radius: 14px; padding: 34px 20px; text-align: center; color: #6b7280; font-size: 13.5px; }
+    .drop.over { border-color: #2f5d96; background: #f0f5fb; }
+    pre.json { background: #0f172a; color: #d6e2f5; border-radius: 12px; padding: 16px; font-size: 12px; line-height: 1.6; overflow: auto; max-height: 320px; }
+    /* 底层逻辑 */
+    .pipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .pipe .node { background: #f0f5fb; border: 1px solid #d7e3f2; border-radius: 12px; padding: 12px 14px; }
+    .pipe .node strong { display: block; font-size: 13.5px; }
+    .pipe .node span { font-size: 12px; color: #6b7280; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat { background: #fff; border: 1px solid #e3e7ee; border-radius: 12px; padding: 14px 16px; }
+    .stat b { display: block; font-size: 22px; color: #2f5d96; }
+    .stat span { font-size: 12px; color: #6b7280; }
+    .log-item { font-size: 12.5px; padding: 7px 0; border-bottom: 1px dashed #eef1f5; color: #4b5563; }
+    .log-item time { color: #9aa3af; margin-right: 8px; }
+    .toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); background: #1a2332; color: #fff; padding: 11px 22px; border-radius: 999px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .toast.show { opacity: .95; }
+    @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } td.url { max-width: 140px; } }
+  </style>
+  <script>
+    /* 未解锁先隐藏 */
+    (function () {
+      try {
+        if (localStorage.getItem('researchHubAdminAuth') === 'a9fffccd3fd2abd108b00d4ff973a69a1f0d3117a2e015478f459710e8903b4e') return;
+      } catch (e) {}
+      document.documentElement.classList.add('locked');
+    })();
+  </script>
+</head>
+<body>
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <form class="gate-card" id="gateForm" autocomplete="off">
+      <img src="./icons/icon.svg" alt="">
+      <h1 id="gateTitle">管理员后台</h1>
+      <p class="sub">研究总台 · 仅限研究员本人操作</p>
+      <input id="gateInput" type="password" placeholder="管理员密码" aria-label="管理员密码">
+      <button type="submit">进入后台</button>
+      <p class="gate-error" id="gateError" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="admin-shell">
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="./icons/icon.svg" alt="">
+        <span><strong>研究总台 · 管理员后台</strong><small>入口管理 / 数据上传 / 底层逻辑</small></span>
+      </a>
+      <div class="top-actions">
+        <a class="btn" href="./index.html">查看展示界面</a>
+        <button class="btn danger" id="lockButton" type="button">退出后台</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="后台功能">
+      <button type="button" data-tab="entries" class="active">入口管理</button>
+      <button type="button" data-tab="upload">数据上传</button>
+      <button type="button" data-tab="logic">底层逻辑</button>
+    </nav>
+
+    <!-- 入口管理 -->
+    <section class="panel active" id="panel-entries">
+      <div class="card">
+        <h2>入口清单</h2>
+        <p class="hint">展示界面看到的全部入口。内置入口可编辑、可删除；自定义入口来自本后台或数据上传。改动即时生效于本机展示界面。</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>名称</th><th>分类</th><th>链接</th><th>来源</th><th style="width:130px;">操作</th></tr></thead>
+            <tbody id="entryRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2 id="formTitle">新增入口</h2>
+        <p class="hint">带 * 为必填。保存后展示界面立即出现该入口。</p>
+        <form id="entryForm" class="form-grid" autocomplete="off">
+          <div><label class="fl" for="fTitle">名称 *</label><input class="fi" id="fTitle" required></div>
+          <div><label class="fl" for="fKind">类型（如 品种 / 策略 / 数据）</label><input class="fi" id="fKind" placeholder="自定义"></div>
+          <div class="full"><label class="fl" for="fUrl">链接 *</label><input class="fi" id="fUrl" type="url" required placeholder="https://…"></div>
+          <div class="full"><label class="fl" for="fDesc">简介</label><input class="fi" id="fDesc" placeholder="一句话说明这个入口"></div>
+          <div><label class="fl" for="fTags">标签（逗号分隔，最多 3 个）</label><input class="fi" id="fTags" placeholder="日报, 自动更新"></div>
+          <div><label class="fl" for="fKeywords">搜索关键词（空格分隔）</label><input class="fi" id="fKeywords" placeholder="锡 周报 sn tin"></div>
+          <div class="full">
+            <label class="fl">所属分类 *</label>
+            <div class="groups-row">
+              <label><input type="checkbox" name="fGroup" value="metals" checked> 金属</label>
+              <label><input type="checkbox" name="fGroup" value="macro"> 宏观</label>
+              <label><input type="checkbox" name="fGroup" value="data"> 数据查询</label>
+              <label><input type="checkbox" name="fGroup" value="financials"> 财报</label>
+              <label><input type="checkbox" name="fGroup" value="strategy"> 策略</label>
+            </div>
+          </div>
+          <div class="full" style="display:flex; gap:10px;">
+            <button class="btn primary" type="submit">保存入口</button>
+            <button class="btn" type="button" id="cancelEdit" hidden>取消编辑</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 数据上传 -->
+    <section class="panel" id="panel-upload">
+      <div class="card">
+        <h2>批量上传入口数据</h2>
+        <p class="hint">支持 JSON / CSV。字段：title、url 必填；kind、groups、description、tags、keywords 选填。JSON 为对象数组；CSV 首行为表头，groups 与 tags 用分号分隔。</p>
+        <div class="drop" id="dropZone">
+          <p style="margin:0 0 10px;">把文件拖到这里，或</p>
+          <label class="btn" for="fileInput" style="cursor:pointer;">选择文件</label>
+          <input id="fileInput" type="file" accept=".json,.csv" hidden>
+          <p style="margin:10px 0 0; font-size:12px;" id="fileName"></p>
+        </div>
+        <div id="previewWrap" hidden style="margin-top:16px;">
+          <h2 style="font-size:15px;">解析预览（<span id="previewCount">0</span> 条）</h2>
+          <div style="overflow-x:auto; margin-bottom:14px;">
+            <table><thead><tr><th>名称</th><th>链接</th><th>类型</th></tr></thead><tbody id="previewRows"></tbody></table>
+          </div>
+          <button class="btn primary" id="confirmImport" type="button">确认入库</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>配置维护</h2>
+        <p class="hint">导出当前完整配置（含全部改动），可发回给我写入正式版本，全公司生效；或一键恢复到出厂入口。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="exportConfig" type="button">导出当前配置（JSON）</button>
+          <button class="btn danger" id="resetOverrides" type="button">恢复默认入口</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底层逻辑 -->
+    <section class="panel" id="panel-logic">
+      <div class="stats">
+        <div class="stat"><b>18</b><span>在册研究入口</span></div>
+        <div class="stat"><b>9,340</b><span>登记数据序列</span></div>
+        <div class="stat"><b>359 万+</b><span>已落库数据点</span></div>
+        <div class="stat"><b>6</b><span>每日同步通道</span></div>
+      </div>
+      <div class="card">
+        <h2>数据管线 · 每日自动同步</h2>
+        <p class="hint">六个来源按各自节奏入库，前台面板统一调用——一处更新，处处可用。</p>
+        <div class="pipe">
+          <div class="node"><strong>SMM</strong><span>约 18:13 入库</span></div>
+          <div class="node"><strong>Mysteel</strong><span>约 09:37 入库</span></div>
+          <div class="node"><strong>百川盈孚</strong><span>约 17:41 入库</span></div>
+          <div class="node"><strong>iFinD</strong><span>约 19:07 入库</span></div>
+          <div class="node"><strong>铁合金在线</strong><span>约 20:11 入库</span></div>
+          <div class="node"><strong>公开 Web</strong><span>约 20:41 入库</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>前台渲染逻辑</h2>
+        <p class="hint">展示界面的数据流，管理员改动在第 2 步合并。</p>
+        <pre class="json">内置入口（app.js）
+  → 合并管理员覆盖（新增 / 编辑 / 删除，存于本机）
+    → 搜索分词匹配（标题 + 简介 + 标签 + 关键词）
+      → 分类筛选（全部 / 收藏 / 最近 / 金属 / 宏观 / 数据 / 财报 / 策略）
+        → 渲染卡片（收藏与最近记录仅保存本机，不上传）</pre>
+      </div>
+      <div class="card">
+        <h2>当前覆盖数据</h2>
+        <p class="hint">管理员全部增删改的原始记录，展示端启动时读取。</p>
+        <pre class="json" id="overridesView">（暂无改动）</pre>
+      </div>
+      <div class="card">
+        <h2>变更留痕</h2>
+        <p class="hint">本后台的每一次操作都有记录，可追溯、可解释。</p>
+        <div id="logList"><p class="hint" style="margin:0;">（暂无操作记录）</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./admin.js" defer></script>
+</body>
+</html>
