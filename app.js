@@ -176,10 +176,33 @@ function applyAdminOverrides(entries) {
 const ACTIVE_ENTRIES = applyAdminOverrides(ENTRIES);
 
 const FILTER_TITLES = {
-  all: '全部入口', favorites: '我的收藏', recent: '最近访问',
+  all: '全部入口 · 六个分区', favorites: '我的收藏', recent: '最近访问',
   metals: '金属研究', macro: '宏观研究', data: '数据查询',
   financials: '财报与产量', strategy: '策略信号', reports: '研报平台'
 };
+
+/* ===== 全部视图的分区结构 =====
+ * 01 每日机构观点不含任何快讯资讯源，只保留券商与机构观点渠道 */
+const SECTIONS = [
+  { key: 'firstlook', no: '01', en: 'FIRST LOOK', title: '每日机构观点',
+    desc: '开盘前先扫一眼：券商与机构今天怎么说，方向有没有变。',
+    ids: ['yanbao-summary', 'hibor'] },
+  { key: 'horizontal', no: '02', en: 'HORIZONTAL', title: '板块横向 · 有色',
+    desc: '同一个板块摊开看四个切面：框架、信息流、价格、供应。',
+    ids: ['metals', 'metal-news', 'metal-price', 'metal-supply'] },
+  { key: 'vertical', no: '03', en: 'VERTICAL', title: '品种纵向 · 锡 / 镍',
+    desc: '单品种往深里做：周报、平衡表、技术面，一直挖到可交易结论。',
+    ids: ['tin-weekly-research', 'tin', 'nickel'] },
+  { key: 'macro', no: '04', en: 'MACRO', title: '宏观研究',
+    desc: '流动性、债市、外汇、海外持仓与数据发布。',
+    ids: ['macro', 'macro-daily', 'macro-data'] },
+  { key: 'strategy', no: '05', en: 'STRATEGY', title: '策略信号',
+    desc: '截面多空、量化评分与历史回测，信号可复盘。',
+    ids: ['xs-panel', 'metals-quant', 'xs-backtest'] },
+  { key: 'platform', no: '06', en: 'PLATFORM', title: '平台与数据源',
+    desc: '付费三方接口、研报平台、财报库，取数与取观点都从这里进。',
+    ids: ['data-panel', 'fxbaogao', 'robo', 'eastmoney-report', 'zsxq-live', 'zsxq-panel', 'direction', 'caibao'] }
+];
 const STORAGE_KEYS = { favorites: 'research-hub-favorites', recent: 'research-hub-recent' };
 const validIds = new Set(ACTIVE_ENTRIES.map(entry => entry.id));
 
@@ -232,6 +255,19 @@ function starIcon() {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 17.03l-5.5 2.89 1.05-6.12L3.1 9.47l6.15-.9Z"/></svg>';
 }
 
+function cardHtml(entry) {
+  const isFavorite = favorites.has(entry.id);
+  return `<article class="entry-card${entry.featured ? ' featured' : ''}">
+    <button class="favorite-button" type="button" data-favorite="${entry.id}" aria-label="${isFavorite ? '取消收藏' : '收藏'}${entry.title}" aria-pressed="${isFavorite}">${starIcon()}</button>
+    <a class="entry-link" href="${entry.url}" data-entry="${entry.id}">
+      <div class="entry-top"><span class="entry-kind">${entry.kind}</span><span class="entry-group">${entry.groups.includes('reports') ? '研报' : entry.groups.includes('strategy') ? '策略信号' : entry.groups.includes('financials') ? '财报数据' : entry.groups.includes('data') ? '数据查询' : entry.groups.includes('macro') && !entry.groups.includes('metals') ? '宏观' : '有色研究'}</span></div>
+      <h3>${entry.title}</h3>
+      <p class="entry-description">${entry.description}</p>
+      <div class="entry-bottom"><div class="entry-tags">${entry.tags.map(tag => `<span>${tag}</span>`).join('')}</div><span class="entry-arrow" aria-hidden="true">→</span></div>
+    </a>
+  </article>`;
+}
+
 function render() {
   const entries = visibleEntries();
   libraryTitle.textContent = FILTER_TITLES[currentFilter];
@@ -255,18 +291,28 @@ function render() {
     }
   }
 
-  grid.innerHTML = entries.map(entry => {
-    const isFavorite = favorites.has(entry.id);
-    return `<article class="entry-card${entry.featured ? ' featured' : ''}">
-      <button class="favorite-button" type="button" data-favorite="${entry.id}" aria-label="${isFavorite ? '取消收藏' : '收藏'}${entry.title}" aria-pressed="${isFavorite}">${starIcon()}</button>
-      <a class="entry-link" href="${entry.url}" data-entry="${entry.id}">
-        <div class="entry-top"><span class="entry-kind">${entry.kind}</span><span class="entry-group">${entry.groups.includes('reports') ? '研报' : entry.groups.includes('strategy') ? '策略信号' : entry.groups.includes('financials') ? '财报数据' : entry.groups.includes('data') ? '数据查询' : entry.groups.includes('macro') && !entry.groups.includes('metals') ? '宏观' : '有色研究'}</span></div>
-        <h3>${entry.title}</h3>
-        <p class="entry-description">${entry.description}</p>
-        <div class="entry-bottom"><div class="entry-tags">${entry.tags.map(tag => `<span>${tag}</span>`).join('')}</div><span class="entry-arrow" aria-hidden="true">→</span></div>
-      </a>
-    </article>`;
-  }).join('');
+  if (currentFilter === 'all' && !query) {
+    grid.classList.add('as-sections');
+    grid.innerHTML = SECTIONS.map(section => {
+      const cards = section.ids
+        .map(id => ACTIVE_ENTRIES.find(entry => entry.id === id))
+        .filter(Boolean);
+      return `<section class="hub-section">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">${section.no} · ${section.en}</p>
+            <h3>${section.title}</h3>
+            <p class="section-desc">${section.desc}</p>
+          </div>
+          <span class="section-count">${cards.length} 个入口</span>
+        </div>
+        <div class="entry-grid">${cards.map(cardHtml).join('')}</div>
+      </section>`;
+    }).join('');
+  } else {
+    grid.classList.remove('as-sections');
+    grid.innerHTML = entries.map(cardHtml).join('');
+  }
 }
 
 filterButtons.forEach(button => {
