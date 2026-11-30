@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'research-hub-v17';
+const CACHE_NAME = 'research-hub-v18';
 const APP_SHELL = [
   './', './index.html', './styles.css', './app.js', './admin.html', './admin.js', './yanbao.html', './huibo.html', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'
