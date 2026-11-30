@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>慧博 · 分品种观点检索 · 研究总台</title>
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;background:#f6f7f4;color:#1a2332;line-height:1.6}
+    .topbar{display:flex;align-items:center;gap:12px;padding:14px 24px;background:#fff;border-bottom:1px solid #e5e8ec;position:sticky;top:0;z-index:20}
+    .topbar img{width:34px;height:34px}
+    .topbar .name{font-weight:700;font-size:16px}
+    .topbar .name small{display:block;font-weight:400;font-size:11px;color:#6b7280}
+    .back{margin-left:auto;text-decoration:none;color:#2f5d96;font-size:13.5px;font-weight:600;border:1.5px solid #d7dce3;border-radius:10px;padding:7px 14px;transition:.15s}
+    .back:hover{border-color:#2f5d96;background:#eef4fb}
+    .layout{max-width:1120px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:190px 1fr;gap:24px}
+    .side{position:sticky;top:88px;align-self:start;background:#fff;border:1px solid #e5e8ec;border-radius:16px;padding:10px;max-height:calc(100vh - 110px);overflow:auto}
+    .side button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;border-radius:10px;background:transparent;font-size:13.5px;font-weight:600;color:#46524b;cursor:pointer;transition:.12s}
+    .side button:hover{background:#f2f5f2}
+    .side button.active{background:#2f5d96;color:#fff}
+    .side .cap{padding:8px 14px 6px;font-size:10.5px;letter-spacing:.14em;color:#9aa39c;font-weight:700}
+    .eyebrow{font-size:11px;letter-spacing:2.5px;color:#8a6427;font-weight:700}
+    h1{font-size:24px;margin:4px 0 2px}
+    .sub{color:#6b7280;font-size:13px;margin-bottom:18px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:13px}
+    .card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #e5e8ec;border-radius:15px;padding:17px 18px 15px;text-decoration:none;color:inherit;transition:.16s}
+    .card:hover{transform:translateY(-2px);border-color:#c3ced6;box-shadow:0 8px 26px rgba(30,41,59,.08)}
+    .card .kind{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#8a6427}
+    .card .kind em{font-style:normal;margin-left:6px;padding:1px 7px;border-radius:5px;background:#f0f3ef;color:#748077;font-weight:400}
+    .card h3{margin:9px 0 5px;font-size:16.5px;letter-spacing:-.01em}
+    .card p{margin:0;color:#6b7280;font-size:12.5px;line-height:1.6}
+    .card .go{margin-top:auto;padding-top:12px;font-size:12.5px;font-weight:600;color:#2f5d96}
+    .card:hover .go{text-decoration:underline}
+    .note{margin-top:26px;background:#eef4fb;border:1px solid #d3e2f5;border-radius:14px;padding:14px 18px;font-size:12.5px;color:#3d5a80}
+    .note strong{color:#2f5d96}
+    @media(max-width:820px){
+      .layout{grid-template-columns:1fr;padding-top:16px}
+      .side{position:static;display:flex;overflow-x:auto;gap:6px;max-height:none;padding:8px}
+      .side .cap{display:none}
+      .side button{flex:0 0 auto;width:auto;padding:8px 14px;white-space:nowrap}
+    }
+  </style>
+  <script>
+    /* 与总台同一访问密码，未解锁则回总台登录 */
+    (function(){
+      try{
+        if(localStorage.getItem('researchHubAuthV1')==='ff09f2b445f23761df1cc71450cbc3aadfa97383b9b833f23ae7e05c1b586960')return;
+      }catch(e){}
+      location.replace('./index.html');
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <img src="./icons/icon.svg" alt="">
+    <span class="name">慧博 · 分品种观点检索<small>研究总台 · 宏观 × 有色</small></span>
+    <a class="back" href="https://www.hibor.com.cn" target="_blank" rel="noopener" style="margin-left:auto">慧博首页 ↗</a>
+    <a class="back" href="./index.html" style="margin-left:8px">← 返回总台</a>
+  </header>
+  <div class="layout">
+    <nav class="side" id="sideNav" aria-label="品种导航"></nav>
+    <main>
+      <p class="eyebrow" id="vEyebrow"></p>
+      <h1 id="vTitle"></h1>
+      <p class="sub" id="vSub"></p>
+      <div class="cards" id="cards"></div>
+      <div class="note"><strong>怎么用：</strong>点击卡片直达慧博对应的研报结果列表，按分享时间排序，最新的观点在最上面。观点引用以原始研报为准；本页只做检索入口，不缓存任何研报原文。</div>
+    </main>
+  </div>
+  <script>
+    /* a: 慧博栏目（2=行业分析 4=投资策略 13=宏观经济），b: 检索关键词 */
+    const A_NAME = { 2: '行业分析', 4: '投资策略', 13: '宏观经济' };
+    const metal = (name, extra) => [
+      { t: name + ' · 最新观点', d: '全部券商关于' + name + '的最新研报，按时间倒序。', a: 2, b: name },
+      { t: name + ' · 周度观点', d: name + '周报与周度点评，跟踪当周观点变化。', a: 2, b: name + '周报' },
+      { t: name + ' · 供需与库存', d: name + '供需平衡、库存与进出口相关研究。', a: 2, b: name + '库存' },
+      { t: name + ' · 深度报告', d: name + '产业链深度与专题研究。', a: 2, b: name + '深度' },
+      { t: name + ' · 策略视角', d: '策略团队对' + name + '及板块的配置观点。', a: 4, b: name }
+    ].concat(extra || []);
+    const VARIETIES = [
+      { key: 'macro', name: '宏观策略', en: 'MACRO & STRATEGY', sub: '流动性、海外宏观与总量策略观点。', list: [
+        { t: '海外经济跟踪', d: '美联储、通胀与海外宏观最新研报。', a: 13, b: '海外经济' },
+        { t: '流动性观察', d: '资金面与流动性周度观察。', a: 4, b: '流动性' },
+        { t: '定期策略观点', d: '券商策略团队的周度、月度观点。', a: 4, b: '定期策略' },
+        { t: '有色金属总览', d: '有色板块整体的行业研究。', a: 2, b: '有色金属' },
+        { t: '大宗商品策略', d: '商品配置与大宗策略观点。', a: 4, b: '大宗商品' }
+      ]},
+      { key: 'au', name: '贵金属 · 金银', en: 'PRECIOUS METALS', sub: '黄金、白银的研报与策略观点。', list: [
+        { t: '黄金 · 最新观点', d: '黄金相关最新研报。', a: 2, b: '黄金' },
+        { t: '白银 · 最新观点', d: '白银相关最新研报。', a: 2, b: '白银' },
+        { t: '贵金属 · 周度观点', d: '贵金属周报与周度点评。', a: 2, b: '贵金属周报' },
+        { t: '贵金属 · 策略视角', d: '策略团队对贵金属的配置观点。', a: 4, b: '贵金属' }
+      ]},
+      { key: 'cu', name: '铜', en: 'COPPER', sub: '铜价、供需、库存与铜产业链观点。', list: metal('铜') },
+      { key: 'al', name: '铝', en: 'ALUMINIUM', sub: '电解铝、氧化铝供需与成本观点。', list: metal('铝', [
+        { t: '氧化铝专题', d: '氧化铝供需与价格研究。', a: 2, b: '氧化铝' }]) },
+      { key: 'zn', name: '锌', en: 'ZINC', sub: '锌锭、锌矿与加工费观点。', list: metal('锌') },
+      { key: 'pb', name: '铅', en: 'LEAD', sub: '铅与再生铅供需观点。', list: metal('铅') },
+      { key: 'ni', name: '镍', en: 'NICKEL', sub: '镍、镍铁与不锈钢产业链观点。', list: metal('镍', [
+        { t: '不锈钢联动', d: '不锈钢供需与镍的联动研究。', a: 2, b: '不锈钢' }]) },
+      { key: 'sn', name: '锡', en: 'TIN', sub: '锡供需、佤邦与半导体需求观点。', list: metal('锡', [
+        { t: '锡 · 供给扰动', d: '矿山、佤邦与供应端扰动研究。', a: 2, b: '锡矿' }]) },
+      { key: 'li', name: '锂', en: 'LITHIUM', sub: '碳酸锂供需与成本曲线观点。', list: metal('碳酸锂') },
+      { key: 'si', name: '硅', en: 'SILICON', sub: '工业硅、多晶硅供需观点。', list: metal('工业硅', [
+        { t: '多晶硅专题', d: '多晶硅供需与价格研究。', a: 2, b: '多晶硅' }]) }
+    ];
+    const sideNav = document.getElementById('sideNav');
+    sideNav.innerHTML = '<div class="cap">品种导航</div>' + VARIETIES.map((v, i) =>
+      '<button type="button" data-key="' + v.key + '"' + (i === 0 ? ' class="active"' : '') + '>' + v.name + '</button>'
+    ).join('');
+    function show(key) {
+      const v = VARIETIES.find(x => x.key === key) || VARIETIES[0];
+      document.getElementById('vEyebrow').textContent = v.en;
+      document.getElementById('vTitle').textContent = v.name;
+      document.getElementById('vSub').textContent = v.sub;
+      document.getElementById('cards').innerHTML = v.list.map(item => {
+        const url = 'https://www.hibor.com.cn/gj.html?a=' + item.a + '&b=' + encodeURIComponent(item.b);
+        return '<a class="card" href="' + url + '" target="_blank" rel="noopener">' +
+          '<div class="kind">慧博检索<em>' + A_NAME[item.a] + '</em></div>' +
+          '<h3>' + item.t + '</h3><p>' + item.d + '</p>' +
+          '<span class="go">查看观点列表 →</span></a>';
+      }).join('');
+      sideNav.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+    }
+    sideNav.addEventListener('click', e => {
+      const b = e.target.closest('button[data-key]');
+      if (b) show(b.dataset.key);
+    });
+    show('macro');
+  </script>
+</body>
+</html>

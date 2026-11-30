@@ -116,10 +116,10 @@ const ENTRIES = [
     keywords: '研报 观点 汇总 券商 宏观 策略 行业 慧博 发现报告 萝卜投研 东财 yanbao report'
   },
   {
-    id: 'hibor', title: '慧博投研', kind: '研报', groups: ['reports'],
-    url: 'https://www.hibor.com.cn', description: '券商研报最全，宏观策略深度都有。',
-    tags: ['券商研报', '宏观策略'],
-    keywords: '慧博 hibor 研报 券商 宏观 策略 深度 report'
+    id: 'hibor', title: '慧博 · 分品种观点', kind: '研报', groups: ['reports'],
+    url: './huibo.html', description: '铜铝锌铅镍锡锂硅与宏观策略，分品种直达慧博观点列表。',
+    tags: ['分品种观点', '检索面板', '券商研报'],
+    keywords: '慧博 hibor 研报 券商 宏观 策略 深度 铜 铝 锌 铅 镍 锡 锂 硅 贵金属 观点 report'
   },
   {
     id: 'fxbaogao', title: '发现报告', kind: '研报', groups: ['reports'],
