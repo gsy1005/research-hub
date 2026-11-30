@@ -35,7 +35,7 @@
     /* 未解锁时先隐藏内容，避免闪烁 */
     (function(){
       try{
-        if(localStorage.getItem('researchHubAuthV1')==='7997c33a5c70285c08692c46839a925646d238861fd59f26aec6b630dd0e8eca')return;
+        if(localStorage.getItem('researchHubAuthV1')==='ff09f2b445f23761df1cc71450cbc3aadfa97383b9b833f23ae7e05c1b586960')return;
       }catch(e){}
       document.documentElement.classList.add('locked');
     })();
@@ -128,8 +128,8 @@
     /* 访问密码门逻辑 */
     (function(){
       var KEY='researchHubAuthV1';
-      var HASH='7997c33a5c70285c08692c46839a925646d238861fd59f26aec6b630dd0e8eca';
-      var FALLBACK=2426256376; /* 降级哈希（djb2），用于非安全上下文 */
+      var HASH='ff09f2b445f23761df1cc71450cbc3aadfa97383b9b833f23ae7e05c1b586960';
+      var FALLBACK=2428628218; /* 降级哈希（djb2），用于非安全上下文 */
       function djb2(s){var h=5381;for(var i=0;i<s.length;i++){h=((h*33)+s.charCodeAt(i))>>>0;}return h;}
       function digest(text){
         if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
