@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>研报观点汇总 · 研究总台</title>
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;background:#f6f7f4;color:#1a2332;line-height:1.6}
+    .topbar{display:flex;align-items:center;gap:12px;padding:14px 24px;background:#fff;border-bottom:1px solid #e5e8ec;position:sticky;top:0;z-index:10}
+    .topbar img{width:34px;height:34px}
+    .topbar .name{font-weight:700;font-size:16px}
+    .topbar .name small{display:block;font-weight:400;font-size:11px;color:#6b7280}
+    .back{margin-left:auto;text-decoration:none;color:#2f5d96;font-size:13.5px;font-weight:600;border:1.5px solid #d7dce3;border-radius:10px;padding:7px 14px;transition:.15s}
+    .back:hover{border-color:#2f5d96;background:#eef4fb}
+    main{max-width:920px;margin:0 auto;padding:28px 20px 60px}
+    .eyebrow{font-size:11.5px;letter-spacing:2.5px;color:#8a94a6;font-weight:600}
+    h1{font-size:26px;margin:6px 0 4px}
+    .sub{color:#6b7280;font-size:13.5px;margin-bottom:24px}
+    h2{font-size:17px;margin:30px 0 14px;display:flex;align-items:center;gap:8px}
+    h2::before{content:"";width:5px;height:18px;border-radius:3px;background:linear-gradient(#5b8fd0,#2f5d96)}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(30,41,59,.06)}
+    th{background:#2f5d96;color:#fff;font-size:13px;text-align:left;padding:11px 16px}
+    td{padding:13px 16px;font-size:13.5px;border-top:1px solid #eef0f3;vertical-align:middle}
+    tr:hover td{background:#f8fafd}
+    .platform{font-weight:700}
+    .addr{color:#2f5d96;font-family:ui-monospace,monospace;font-size:12.5px}
+    .go{display:inline-block;text-decoration:none;background:#2f5d96;color:#fff;font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:9px;white-space:nowrap;transition:.15s}
+    .go:hover{background:#284f80}
+    .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    .tip{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 2px 12px rgba(30,41,59,.06);border-left:4px solid #5b8fd0}
+    .tip strong{display:block;font-size:14px;margin-bottom:4px}
+    .tip span{font-size:12.5px;color:#6b7280}
+    .note{margin-top:30px;background:#eef4fb;border:1px solid #d3e2f5;border-radius:14px;padding:16px 20px;font-size:13px;color:#3d5a80}
+    .note strong{color:#2f5d96}
+    @media(max-width:640px){.hide-m{display:none}h1{font-size:22px}}
+  </style>
+  <script>
+    /* 与总台同一访问密码，未解锁则回总台登录 */
+    (function(){
+      try{
+        if(localStorage.getItem('researchHubAuthV1')==='7997c33a5c70285c08692c46839a925646d238861fd59f26aec6b630dd0e8eca')return;
+      }catch(e){}
+      location.replace('./index.html');
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <img src="./icons/icon.svg" alt="">
+    <span class="name">研报观点汇总<small>研究总台 · 宏观 × 有色</small></span>
+    <a class="back" href="./index.html">← 返回总台</a>
+  </header>
+  <main>
+    <p class="eyebrow">RESEARCH REPORTS</p>
+    <h1>研报观点汇总</h1>
+    <p class="sub">四大研报平台一站直达，按用途挑平台，观点不再逐个网站翻。</p>
+
+    <h2>平台直达</h2>
+    <table>
+      <thead><tr><th>平台</th><th class="hide-m">地址</th><th>特点</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="platform">慧博投研</td><td class="addr hide-m">hibor.com.cn</td><td>券商研报最全，宏观策略深度都有</td><td><a class="go" href="https://www.hibor.com.cn" target="_blank" rel="noopener">直达 →</a></td></tr>
+        <tr><td class="platform">发现报告</td><td class="addr hide-m">fxbaogao.com</td><td>行业研报，界面干净</td><td><a class="go" href="https://www.fxbaogao.com" target="_blank" rel="noopener">直达 →</a></td></tr>
+        <tr><td class="platform">萝卜投研</td><td class="addr hide-m">robo.datayes.com</td><td>通联数据，带财务与产业链</td><td><a class="go" href="https://robo.datayes.com" target="_blank" rel="noopener">直达 →</a></td></tr>
+        <tr><td class="platform">东财研报中心</td><td class="addr hide-m">data.eastmoney.com/report</td><td>免费，更新快但深度一般</td><td><a class="go" href="https://data.eastmoney.com/report" target="_blank" rel="noopener">直达 →</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>按用途挑平台</h2>
+    <div class="tips">
+      <div class="tip"><strong>宏观策略看深度 → 慧博</strong><span>券商宏观、策略研报最全，写日报点评时先翻这里。</span></div>
+      <div class="tip"><strong>找行业报告 → 发现报告</strong><span>界面干净、检索快，适合快速筛行业研报。</span></div>
+      <div class="tip"><strong>要财务与产业链数据 → 萝卜投研</strong><span>通联数据底座，研报附带财务与产业链结构。</span></div>
+      <div class="tip"><strong>免费快速扫新 → 东财研报中心</strong><span>更新快、免登录，适合每天早上快速扫一遍标题。</span></div>
+    </div>
+
+    <div class="note"><strong>机构观点口径：</strong>本汇总观点来源为券商研报与官方渠道，不含金十等快讯资讯源；引用观点时以原始研报为准。</div>
+  </main>
+</body>
+</html>

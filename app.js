@@ -108,6 +108,36 @@ const ENTRIES = [
     url: 'https://gsy1005.github.io/research-workbench/reports/report.html', description: '非农、CPI、PPI、GDP、PCE 与分项贡献。',
     tags: ['非农 / CPI', 'GDP / PCE', '分项贡献'],
     keywords: '宏观 数据 发布 非农 cpi ppi gdp pce 通胀 就业 分项 贡献 bls bea fedwatch data'
+  },
+  {
+    id: 'yanbao-summary', title: '研报观点汇总', kind: '研报', groups: ['reports', 'metals', 'macro'], featured: true,
+    url: './yanbao.html', description: '四大研报平台直达与使用要点，机构观点一站汇总。',
+    tags: ['四大平台', '观点汇总', '直达'],
+    keywords: '研报 观点 汇总 券商 宏观 策略 行业 慧博 发现报告 萝卜投研 东财 yanbao report'
+  },
+  {
+    id: 'hibor', title: '慧博投研', kind: '研报', groups: ['reports'],
+    url: 'https://www.hibor.com.cn', description: '券商研报最全，宏观策略深度都有。',
+    tags: ['券商研报', '宏观策略'],
+    keywords: '慧博 hibor 研报 券商 宏观 策略 深度 report'
+  },
+  {
+    id: 'fxbaogao', title: '发现报告', kind: '研报', groups: ['reports'],
+    url: 'https://www.fxbaogao.com', description: '行业研报，界面干净。',
+    tags: ['行业研报', '界面干净'],
+    keywords: '发现报告 fxbaogao 行业 研报 report'
+  },
+  {
+    id: 'robo', title: '萝卜投研', kind: '研报', groups: ['reports'],
+    url: 'https://robo.datayes.com', description: '通联数据，带财务与产业链。',
+    tags: ['通联数据', '财务产业链'],
+    keywords: '萝卜投研 robo datayes 通联 财务 产业链 研报 report'
+  },
+  {
+    id: 'eastmoney-report', title: '东财研报中心', kind: '研报', groups: ['reports'],
+    url: 'https://data.eastmoney.com/report', description: '免费，更新快但深度一般。',
+    tags: ['免费', '更新快'],
+    keywords: '东财 东方财富 eastmoney 研报 免费 report'
   }
 ];
 
@@ -148,7 +178,7 @@ const ACTIVE_ENTRIES = applyAdminOverrides(ENTRIES);
 const FILTER_TITLES = {
   all: '全部入口', favorites: '我的收藏', recent: '最近访问',
   metals: '金属研究', macro: '宏观研究', data: '数据查询',
-  financials: '财报与产量', strategy: '策略信号'
+  financials: '财报与产量', strategy: '策略信号', reports: '研报平台'
 };
 const STORAGE_KEYS = { favorites: 'research-hub-favorites', recent: 'research-hub-recent' };
 const validIds = new Set(ACTIVE_ENTRIES.map(entry => entry.id));
@@ -230,7 +260,7 @@ function render() {
     return `<article class="entry-card${entry.featured ? ' featured' : ''}">
       <button class="favorite-button" type="button" data-favorite="${entry.id}" aria-label="${isFavorite ? '取消收藏' : '收藏'}${entry.title}" aria-pressed="${isFavorite}">${starIcon()}</button>
       <a class="entry-link" href="${entry.url}" data-entry="${entry.id}">
-        <div class="entry-top"><span class="entry-kind">${entry.kind}</span><span class="entry-group">${entry.groups.includes('strategy') ? '策略信号' : entry.groups.includes('financials') ? '财报数据' : entry.groups.includes('data') ? '数据查询' : entry.groups.includes('macro') && !entry.groups.includes('metals') ? '宏观' : '有色研究'}</span></div>
+        <div class="entry-top"><span class="entry-kind">${entry.kind}</span><span class="entry-group">${entry.groups.includes('reports') ? '研报' : entry.groups.includes('strategy') ? '策略信号' : entry.groups.includes('financials') ? '财报数据' : entry.groups.includes('data') ? '数据查询' : entry.groups.includes('macro') && !entry.groups.includes('metals') ? '宏观' : '有色研究'}</span></div>
         <h3>${entry.title}</h3>
         <p class="entry-description">${entry.description}</p>
         <div class="entry-bottom"><div class="entry-tags">${entry.tags.map(tag => `<span>${tag}</span>`).join('')}</div><span class="entry-arrow" aria-hidden="true">→</span></div>
